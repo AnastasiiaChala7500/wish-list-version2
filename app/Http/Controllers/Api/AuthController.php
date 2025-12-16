@@ -13,17 +13,13 @@ use Illuminate\Http\Request;
 
 class AuthController extends Controller
 {
-    protected AuthService $authService;
-
-    public function __construct(AuthService $authService)
+    public function __construct(private readonly AuthService $authService)
     {
-        $this->authService = $authService;
     }
 
     public function login(LoginRequest $request): JsonResponse
     {
         $result = $this->authService->login($request->validated());
-
 
         if (!$result) {
             return response()->json(['message' => 'Invalid credentials'], 401);
