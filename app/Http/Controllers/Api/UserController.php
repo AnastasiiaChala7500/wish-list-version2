@@ -11,6 +11,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\StoreUserRequest;
+use App\Http\Resources\UserResource;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserController extends Controller
 {
@@ -19,70 +21,44 @@ class UserController extends Controller
     {
     }
 
-    /**
-     * 1. index (GET /api/users)
-     * Returns a list of all users.
-     */
-    public function index(Request $request): JsonResponse
-    {
-        $users = User::paginate(10);
 
-        return response()->json($users, 200);
+    public function index(Request $request): AnonymousResourceCollection
+    {
+        $perPage = (int) $request->query('per_page', 10);
+
+        $users = $this->userManager->getAllUsers($perPage);
+
+        return UserResource::collection($users);
     }
 
-    /**
-     * 2. store (POST /api/users)
-     * Creates a new user.
-     */
 
-    public function store(StoreUserRequest $request): JsonResponse
+    public function store(StoreUserRequest $request): UserResource
     {
-        // 1. Validation of input data
         $validatedData = $request->validated();
 
         $user = $this->userManager->createUser($validatedData);
 
-        return response()->json([
-            'message' => 'User created successfully',
-            'user' => $user->only(['id', 'name', 'email', 'avatar'])
-        ], 201);
+        return new UserResource($user);
     }
 
-    /**
-     * 3. show (GET /api/users/{user})
-     * Returns the data of a specific user.
-     */
-    public function show(User $user): JsonResponse
+    public function show(User $user): UserResource
     {
-        return response()->json($user, 200);
+        return new UserResource($user);
     }
 
-    /**
-     * 4. update (PUT/PATCH /api/users/{user})
-     * Updates the data of a specific user.
-     */
-    public function update(UpdateUserRequest $request, User $user): JsonResponse
+    public function update(UpdateUserRequest $request, User $user): UserResource
     {
         $validatedData = $request->validated();
 
         $user = $this->userManager->updateUser($user, $validatedData);
 
-        return response()->json([
-            'message' => 'User updated successfully',
-            'user' => $user->only(['id', 'name', 'email', 'avatar'])
-        ], 200);
+        return new UserResource($user);
     }
 
-    /**
-     * 5. destroy (DELETE /api/users/{user})
-     * Deletes a specific user.
-     */
     public function destroy(User $user): JsonResponse
     {
-
         $user->delete();
 
-        // 204 No Content
         return response()->json(null, 204);
     }
 }
