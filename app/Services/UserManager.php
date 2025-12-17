@@ -61,4 +61,12 @@ class UserManager
 
         return $user;
     }
+
+    /**
+     * * @param int $perPage elements per page
+     */
+    public function getAllUsers(int $perPage = 10)
+    {
+        return User::paginate($perPage);
+    }
 }
