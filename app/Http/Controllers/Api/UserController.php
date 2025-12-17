@@ -57,9 +57,7 @@ class UserController extends Controller
 
     public function destroy(User $user): JsonResponse
     {
-
         $user->delete();
-
 
         return response()->json(null, 204);
     }
