@@ -7,7 +7,7 @@ namespace App\Services;
 use App\Models\User;
 use App\Models\Wish;
 
-class CreateWishService
+class WishService
 {
     public function create(User $user, array $data): Wish
     {
