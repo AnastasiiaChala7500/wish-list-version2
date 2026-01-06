@@ -16,7 +16,10 @@ class WishRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'title' => ['nullable', 'string', 'max:255'],
+            'source_url' => ['nullable', 'url', 'max:2048'],
+
+            'title' => ['required_without:url', 'nullable', 'string', 'max:255'],
+
             'price' => ['nullable', 'numeric', 'min:0'],
             'currency' => ['nullable', 'string', 'max:10'],
             'comment' => ['nullable', 'string'],

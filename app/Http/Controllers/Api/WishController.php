@@ -6,22 +6,27 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\WishRequest;
-use App\Models\Wish;
+use App\Http\Resources\WishResource;
+use App\Services\CreateWishService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
+
 class WishController extends Controller
 {
-    public function store(WishRequest $request): JsonResponse
+    public function __construct(private readonly CreateWishService $createWishService)
+    {
+
+    }
+
+    public function store(WishRequest $request): WishResource
     {
         $data = $request->validated();
 
-        $wish = Wish::create([
-            ...$data,
-            'user_id' => $request->user()->id,
-        ]);
+        $wish = $this->createWishService->create($request->user(), $data);
 
-        return response()->json($wish, 201);
+        return new WishResource($wish);
+
     }
 
     public function index(Request $request): JsonResponse
