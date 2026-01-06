@@ -46,6 +46,13 @@ class WishController extends Controller
 
             $parsedTitle = $this->openGraphParser->getTitle($html);
 
+            $parsedImage = $this->openGraphParser->getImage($html);
+
+            if (empty($data['photo']) && !empty($parsedImage)) {
+                $data['photo'] = $parsedImage;
+            }
+
+
             $data['comment'] = trim(($data['comment'] ?? '') . "\n" . $url);
             $data['source_url'] = $url;
 
