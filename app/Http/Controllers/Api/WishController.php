@@ -12,6 +12,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use App\Services\UrlFetcher;
 use App\Services\OpenGraphParser;
+use App\Exceptions\UrlFetchException;
+
 
 
 class WishController extends Controller
@@ -25,45 +27,43 @@ class WishController extends Controller
 
     }
 
-    public function store(WishRequest $request): WishResource
+    public function store(WishRequest $request): JsonResponse
     {
         $data = $request->validated();
 
         if (!empty($data['url'])) {
             $url = $data['url'];
 
-            $html = $this->urlFetcher->fetchHtml($url);
-
-            if ($request->boolean('debug')) {
-                return new WishResource(
-                    $this->createWishService->create($request->user(), [
-                        'title' => 'DEBUG MODE',
-                        'comment' => mb_substr($html, 0, 200),
-                        'source_url' => $url,
-                    ])
-                );
+            try {
+                $html = $this->urlFetcher->fetchHtml($url);
+            } catch (UrlFetchException $e) {
+                return response()->json([
+                    'message' => 'Не вдалося підтягнути інформацію за посиланням. Додай дані вручну.',
+                    'action'  => 'manual_input_required',
+                    'url'     => $url,
+                    'fields_suggestion' => ['title', 'price', 'currency', 'photo', 'comment'],
+                ], 422);
             }
 
             $parsedTitle = $this->openGraphParser->getTitle($html);
-
             $parsedImage = $this->openGraphParser->getImage($html);
+
+            $data['comment'] = trim(($data['comment'] ?? '') . "\n" . $url);
+            $data['source_url'] = $url;
+            $data['title'] = $data['title'] ?? $parsedTitle ?? 'From URL';
 
             if (empty($data['photo']) && !empty($parsedImage)) {
                 $data['photo'] = $parsedImage;
             }
-
-
-            $data['comment'] = trim(($data['comment'] ?? '') . "\n" . $url);
-            $data['source_url'] = $url;
-
-            $data['title'] = $data['title'] ?? $parsedTitle ?? 'From URL';
 
             unset($data['url']);
         }
 
         $wish = $this->createWishService->create($request->user(), $data);
 
-        return new WishResource($wish);
+        return response()->json([
+            'data' => (new WishResource($wish))->toArray($request),
+        ], 201);
     }
 
 

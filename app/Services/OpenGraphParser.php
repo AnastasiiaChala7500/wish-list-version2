@@ -60,4 +60,29 @@ final readonly class OpenGraphParser
 
         return $value ? trim($value) : null;
     }
+    public function getPriceAmount(string $html): ?string
+    {
+        return $this->getMetaProperty($html, 'product:price:amount')
+            ?? $this->getMetaProperty($html, 'og:price:amount');
+    }
+
+    public function getPriceCurrency(string $html): ?string
+    {
+        return $this->getMetaProperty($html, 'product:price:currency')
+            ?? $this->getMetaProperty($html, 'og:price:currency');
+    }
+
+    public function parsePriceToFloat(?string $value): ?float
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $normalized = preg_replace('/[^0-9,\.]/', '', $value);
+        $normalized = str_replace(',', '.', $normalized);
+
+        return is_numeric($normalized) ? (float) $normalized : null;
+    }
+
+
 }
