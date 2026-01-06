@@ -5,12 +5,14 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\WishRequest;
 use App\Models\Wish;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class WishController extends Controller
 {
-    public function store(Request $request): \Illuminate\Http\JsonResponse
+    public function store(WishRequest $request): JsonResponse
     {
         $data = $request->validated();
 
@@ -22,7 +24,7 @@ class WishController extends Controller
         return response()->json($wish, 201);
     }
 
-    public function index(Request $request): \Illuminate\Http\JsonResponse
+    public function index(Request $request): JsonResponse
     {
         $perPage = (int) $request->query('per_page', 10);
 
