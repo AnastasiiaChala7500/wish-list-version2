@@ -50,12 +50,7 @@ final class WishController extends Controller
 
         } catch (ManualInputRequiredException $e) {
             return response()->json([
-                'message' => 'Не вдалося підтягнути дані за цим посиланням. Будь ласка, додай інформацію вручну.',
-                'action' => 'manual_input_required',
-                'url' => $e->url,
-                'prefill' => $e->prefill,
-                'fields_required' => ['title'],
-                'fields_optional' => ['price', 'currency', 'photo', 'comment'],
+                'message' => 'Could not fetch data from this link. Please add the information manually.',
             ], 422);
         }
     }
