@@ -6,82 +6,70 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\WishRequest;
+use App\Http\Requests\WishFromUrlRequest;
 use App\Http\Resources\WishResource;
 use App\Services\WishService;
+use App\Exceptions\ManualInputRequiredException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use App\Services\UrlFetcher;
-use App\Services\OpenGraphParser;
-use App\Exceptions\UrlFetchException;
 
 
-
-class WishController extends Controller
+final class WishController extends Controller
 {
     public function __construct(
-        private readonly WishService     $createWishService,
-        private readonly UrlFetcher      $urlFetcher,
-        private readonly OpenGraphParser $openGraphParser,
-    )
-    {
+        private readonly WishService $wishService,
+    ) {}
 
+    /**
+     * Manual wish creation
+     */
+    public function store(WishRequest $request): WishResource
+    {
+        $wish = $this->wishService->createManual(
+            $request->user(),
+            $request->validated()
+        );
+
+        return new WishResource($wish);
     }
 
-    public function store(WishRequest $request): JsonResponse
+    /**
+     * Create wish from URL
+     */
+    public function storeFromUrl(WishFromUrlRequest $request): JsonResponse
     {
-        $data = $request->validated();
+        try {
+            $wish = $this->wishService->createFromUrl(
+                $request->user(),
+                $request->validated('url')
+            );
 
-        if (!empty($data['url'])) {
-            $url = $data['url'];
+            return (new WishResource($wish))
+                ->response()
+                ->setStatusCode(201);
 
-            try {
-                $html = $this->urlFetcher->fetchHtml($url);
-            } catch (UrlFetchException $e) {
-                return response()->json([
-                    'message' => 'Не вдалося підтягнути дані за цим посиланням. Будь ласка, додай інформацію вручну.',
-                    'action' => 'manual_input_required',
-                    'url' => $url,
-                    'prefill' => [
-                        'comment' => $url,
-                        'source_url' => $url,
-                    ],
-                    'fields_required' => ['title'],
-                    'fields_optional' => ['price', 'currency', 'photo', 'comment'],
-                ], 422);
-            }
-
-            $parsedTitle = $this->openGraphParser->getTitle($html);
-            $parsedImage = $this->openGraphParser->getImage($html);
-
-            $data['comment'] = trim(($data['comment'] ?? '') . "\n" . $url);
-            $data['source_url'] = $url;
-            $data['title'] = $data['title'] ?? $parsedTitle ?? 'From URL';
-
-            if (empty($data['photo']) && !empty($parsedImage)) {
-                $data['photo'] = $parsedImage;
-            }
-
-            unset($data['url']);
+        } catch (ManualInputRequiredException $e) {
+            return response()->json([
+                'message' => 'Could not fetch data from this link. Please add the information manually.',
+            ], 422);
         }
-
-        $wish = $this->createWishService->create($request->user(), $data);
-
-        return response()->json([
-            'data' => (new WishResource($wish))->toArray($request),
-        ], 201);
     }
 
 
     public function index(Request $request): JsonResponse
     {
-        $perPage = (int) $request->query('per_page', 10);
-
-        $wishes = $request->user()
-            ->wishes()
-            ->latest()
-            ->paginate($perPage);
-
-        return response()->json($wishes);
+        return response()->json(
+            $this->wishService->paginateForUser(
+                $request->user(),
+                (int) $request->query('per_page', 10)
+            )
+        );
     }
 
+    public function show(Request $request, int $wishId): WishResource
+    {
+        return new WishResource(
+            $this->wishService->getForUser($request->user(), $wishId)
+        );
+    }
 }
