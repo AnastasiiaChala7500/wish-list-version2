@@ -38,10 +38,15 @@ class WishController extends Controller
                 $html = $this->urlFetcher->fetchHtml($url);
             } catch (UrlFetchException $e) {
                 return response()->json([
-                    'message' => 'Не вдалося підтягнути інформацію за посиланням. Додай дані вручну.',
-                    'action'  => 'manual_input_required',
-                    'url'     => $url,
-                    'fields_suggestion' => ['title', 'price', 'currency', 'photo', 'comment'],
+                    'message' => 'Не вдалося підтягнути дані за цим посиланням. Будь ласка, додай інформацію вручну.',
+                    'action' => 'manual_input_required',
+                    'url' => $url,
+                    'prefill' => [
+                        'comment' => $url,
+                        'source_url' => $url,
+                    ],
+                    'fields_required' => ['title'],
+                    'fields_optional' => ['price', 'currency', 'photo', 'comment'],
                 ], 422);
             }
 
