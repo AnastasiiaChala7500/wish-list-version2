@@ -1,14 +1,12 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\TelegramController;
 
 Route::get('/', function () {
     return view('welcome');
 });
 
-use Telegram\Bot\Laravel\Facades\Telegram;
-
-Route::get('/test-bot', function () {
-    $response = Telegram::getMe();
-    return $response;
-});
+// Endpoint to register webhook with Telegram (run once after deploy)
+Route::get('/telegram/set-webhook', [TelegramController::class, 'setWebhook'])
+    ->name('telegram.setWebhook');
