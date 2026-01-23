@@ -27,6 +27,7 @@ services:
   mysql:
     image: mysql:8.0
     container_name: wishbee_mysql
+    restart: always
     environment:
       MYSQL_DATABASE: wishbee
       MYSQL_USER: wishbee
