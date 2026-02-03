@@ -27,6 +27,8 @@ class User extends Authenticatable
         'email',
         'password',
         'avatar',
+        'telegram_id',
+        'telegram_step',
     ];
 
     /**

@@ -15,18 +15,30 @@ class TelegramController extends Controller
     public function webhook(Request $request)
     {
         try {
-            // Handle commands and regular updates via SDK
-            Telegram::commandsHandler(true);
+            $update = Telegram::commandsHandler(true);
+
+            $message = $update->getMessage();
+            $text = $message->getText();
+            $chatId = $message->getChat()->getId();
+
+            if ($text === '➕ Створити бажання') {
+                $this->handleCreateWish($chatId);
+            }
+
         } catch (\Throwable $e) {
-            Log::error('Telegram webhook error', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
+            Log::error('Telegram webhook error', ['message' => $e->getMessage()]);
         }
 
         return response()->json(['ok' => true]);
     }
+    protected function handleCreateWish($chatId)
+    {
+        Telegram::sendMessage([
+            'chat_id' => $chatId,
+            'text' => "Чудово! Напиши назву свого бажання (наприклад: Новий iPhone або Похід у гори):"
+        ]);
 
+    }
     /**
      * Register (or update) the Telegram webhook to point to our public URL.
      */
