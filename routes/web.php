@@ -19,4 +19,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('telegram.wishes');
+
 require __DIR__.'/auth.php';
