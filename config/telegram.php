@@ -130,8 +130,8 @@ return [
     |
     */
     'commands' => [
-        App\Telegram\Commands\StartCommand::class,
-    ],
+        \App\Telegram\Commands\StartCommand::class,
+        ],
 
     /*
     |--------------------------------------------------------------------------
