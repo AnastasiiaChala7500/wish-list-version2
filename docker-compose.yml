@@ -5,6 +5,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+    restart: unless-stopped
     container_name: wishbee_app
     volumes:
       - .:/var/www
@@ -14,6 +15,7 @@ services:
   nginx:
     image: nginx:1.25-alpine
     container_name: wishbee_nginx
+    restart: unless-stopped
     ports:
       - "80:80"
       - "443:443"
@@ -40,7 +42,7 @@ services:
   mysql:
     image: mysql:8.0
     container_name: wishbee_mysql
-    restart: always
+    restart: unless-stopped
     environment:
       MYSQL_DATABASE: wishbee
       MYSQL_USER: wishbee
