@@ -15,6 +15,7 @@ class TelegramController extends Controller
         try {
             $update = Telegram::commandsHandler(true);
 
+            // 1. Inline-button (Delete)
             $callbackQuery = $update->getCallbackQuery();
             if ($callbackQuery) {
                 $data = $callbackQuery->getData();
@@ -26,7 +27,7 @@ class TelegramController extends Controller
 
                     Telegram::answerCallbackQuery([
                         'callback_query_id' => $callbackQuery->getId(),
-                        'text' => 'Видалено!'
+                        'text' => '🗑 Бажання видалено!'
                     ]);
 
                     Telegram::deleteMessage([
@@ -38,7 +39,6 @@ class TelegramController extends Controller
             }
 
             $message = $update->getMessage();
-
             if ($message && $message->has('text')) {
                 $text = $message->getText();
                 $chatId = $message->getChat()->getId();
@@ -48,34 +48,28 @@ class TelegramController extends Controller
                     ['name' => $message->getFrom()->getFirstName() ?? 'User']
                 );
 
-                if ($text === '➕ Створити бажання') {
-                    $user->update(['telegram_step' => 'awaiting_wish_title']);
-
-                    Telegram::sendMessage([
-                        'chat_id' => $chatId,
-                        'text' => 'Чудово! Напиши назву свого бажання (наприклад: Політ на повітряній кулі):'
-                    ]);
-                    return response()->json(['ok' => true]);
-                }
-
+                // 2. Button "📜 Мої бажання"
                 if ($text === '📜 Мої бажання') {
                     $wishes = $user->wishes()->latest()->get();
 
                     if ($wishes->isEmpty()) {
-                        Telegram::sendMessage(['chat_id' => $chatId, 'text' => "Список порожній."]);
+                        Telegram::sendMessage(['chat_id' => $chatId, 'text' => "Твій список поки порожній. 🐝"]);
                     } else {
                         foreach ($wishes as $wish) {
                             $keyboard = [
-                                'inline_keyboard' => [
-                                    [
-                                        ['text' => '❌ Видалити', 'callback_data' => 'delete_wish_' . $wish->id]
-                                    ]
-                                ]
+                                'inline_keyboard' => [[
+                                    ['text' => '❌ Видалити', 'callback_data' => 'delete_wish_' . $wish->id]
+                                ]]
                             ];
+
+                            $msg = "🎁 *{$wish->title}*";
+                            if ($wish->price) $msg .= "\n💰 Ціна: {$wish->price} {$wish->currency}";
+                            if ($wish->source_url) $msg .= "\n🔗 [Посилання на товар]({$wish->source_url})";
 
                             Telegram::sendMessage([
                                 'chat_id' => $chatId,
-                                'text' => "🎁 {$wish->title}" . ($wish->price ? "\n💰 Ціна: {$wish->price}" : ""),
+                                'text' => $msg,
+                                'parse_mode' => 'Markdown',
                                 'reply_markup' => json_encode($keyboard)
                             ]);
                         }
@@ -83,32 +77,31 @@ class TelegramController extends Controller
                     return response()->json(['ok' => true]);
                 }
 
-
-                if ($user->telegram_step === 'awaiting_wish_title') {
-                    $wish = Wish::create([
-                        'user_id' => $user->id,
-                        'title' => $text,
-                    ]);
-
-                    $user->update(['telegram_step' => 'awaiting_wish_price_' . $wish->id]);
-
+                // 3. Creating a wish
+                if ($text === '➕ Створити бажання') {
+                    $user->update(['telegram_step' => 'awaiting_wish_title']);
                     Telegram::sendMessage([
                         'chat_id' => $chatId,
-                        'text' => "Вкажи приблизну ціну (або напиши 0, якщо неважливо):"
+                        'text' => 'Напиши назву свого бажання:'
                     ]);
+                    return response()->json(['ok' => true]);
+                }
+
+                // 4. Steps (Title -> Price -> Link)
+                if ($user->telegram_step === 'awaiting_wish_title') {
+                    $wish = Wish::create(['user_id' => $user->id, 'title' => $text]);
+                    $user->update(['telegram_step' => 'awaiting_wish_price_' . $wish->id]);
+
+                    Telegram::sendMessage(['chat_id' => $chatId, 'text' => "Супер! Яка орієнтовна ціна? (напиши число або '0')"]);
                     return response()->json(['ok' => true]);
                 }
 
                 if (str_starts_with($user->telegram_step, 'awaiting_wish_price_')) {
                     $wishId = str_replace('awaiting_wish_price_', '', $user->telegram_step);
-                    Wish::where('id', $wishId)->update(['price' => (float)$text]);
+                    Wish::where('id', $wishId)->update(['price' => (float)$text, 'currency' => 'UAH']);
 
                     $user->update(['telegram_step' => 'awaiting_wish_link_' . $wishId]);
-
-                    Telegram::sendMessage([
-                        'chat_id' => $chatId,
-                        'text' => "Додай посилання на товар або напиши 'ні':"
-                    ]);
+                    Telegram::sendMessage(['chat_id' => $chatId, 'text' => "Додай посилання на товар або напиши 'ні':"]);
                     return response()->json(['ok' => true]);
                 }
 
@@ -119,10 +112,7 @@ class TelegramController extends Controller
                     Wish::where('id', $wishId)->update(['source_url' => $url]);
                     $user->update(['telegram_step' => null]);
 
-                    Telegram::sendMessage([
-                        'chat_id' => $chatId,
-                        'text' => "✅ Бажання повністю збережено!"
-                    ]);
+                    Telegram::sendMessage(['chat_id' => $chatId, 'text' => "✅ Бажання повністю збережено!"]);
                     return response()->json(['ok' => true]);
                 }
             }
