@@ -36,7 +36,7 @@ class TelegramController extends Controller
             }
 
         } catch (\Throwable $e) {
-            Log::error('Telegram Error: ' . $e->getMessage());
+            Log::error('Telegram Error asfddasd: ' . $e->getMessage());
         }
 
         return response()->json(['ok' => true]);
