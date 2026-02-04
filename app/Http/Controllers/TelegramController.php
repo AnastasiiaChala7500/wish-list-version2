@@ -17,16 +17,18 @@ class TelegramController extends Controller
         try {
             $update = Telegram::commandsHandler(true);
 
-            $message = $update->getMessage();
-            $text = $message->getText();
-            $chatId = $message->getChat()->getId();
+            if ($update && $update->getMessage()) {
+                $message = $update->getMessage();
+                $text = $message->getText();
+                $chatId = $message->getChat()->getId();
 
-            if ($text === '➕ Створити бажання') {
-                $this->handleCreateWish($chatId);
+                if ($text === '➕ Створити бажання') {
+                    $this->handleCreateWish($chatId);
+                }
             }
 
         } catch (\Throwable $e) {
-            Log::error('Telegram webhook error', ['message' => $e->getMessage()]);
+            Log::error('Telegram webhook error: ' . $e->getMessage());
         }
 
         return response()->json(['ok' => true]);
