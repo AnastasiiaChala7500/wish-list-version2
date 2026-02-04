@@ -10,3 +10,6 @@ Route::get('/', function () {
 // Endpoint to register webhook with Telegram (run once after deploy)
 Route::get('/telegram/set-webhook', [TelegramController::class, 'setWebhook'])
     ->name('telegram.setWebhook');
+
+Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])
+    ->name('telegram.webhook');
