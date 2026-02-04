@@ -12,9 +12,20 @@ class TelegramController extends Controller
     public function webhook(Request $request)
     {
         try {
-            // Цей метод сканує вхідне повідомлення на наявність команд (/start)
-            // і автоматично запускає відповідний клас команди
-            Telegram::commandsHandler(true);
+            $update = Telegram::commandsHandler(true);
+
+            $message = $update->getMessage();
+            if ($message && $message->has('text')) {
+                $text = $message->getText();
+                $chatId = $message->getChat()->getId();
+
+                if ($text === '➕ Створити бажання') {
+                    Telegram::sendMessage([
+                        'chat_id' => $chatId,
+                        'text' => 'Чудово! Напиши назву свого бажання (наприклад: Політ на повітряній кулі):'
+                    ]);
+                }
+            }
         } catch (\Throwable $e) {
             Log::error('Telegram Error: ' . $e->getMessage());
         }
