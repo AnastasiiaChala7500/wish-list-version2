@@ -21,6 +21,11 @@ class TelegramController extends Controller
             $chatId = $message->getChat()->getId();
             $text = $message->getText();
 
+            Telegram::sendMessage([
+                'chat_id' => $chatId,
+                'text' => "Чудово! Напиши назву свого бажання (наприклад: Політ на кулі):"
+            ]);
+
             $user = User::firstOrCreate(
                 ['telegram_id' => $chatId],
                 ['name' => $message->getFrom()->getFirstName() ?? 'User']
