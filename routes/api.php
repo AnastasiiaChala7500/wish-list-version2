@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
+use App\Http\Controllers\WishWebController;
 
 
 Route::post('/login', [AuthController::class, 'login'])
@@ -25,3 +26,4 @@ Route::middleware('auth:sanctum')->group(function () {
 // Telegram webhook endpoint (no auth, Telegram posts here)
 Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])
     ->name('telegram.webhook');
+Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('telegram.wishes');
