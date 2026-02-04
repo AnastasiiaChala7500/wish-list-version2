@@ -35,6 +35,26 @@ class TelegramController extends Controller
                     return response()->json(['ok' => true]);
                 }
 
+                if ($text === '📜 Мої бажання') {
+                    $wishes = $user->wishes()->latest()->get();
+
+                    if ($wishes->isEmpty()) {
+                        $responseText = "Твій список поки порожній. Час додати щось цікаве! ✨";
+                    } else {
+                        $responseText = "Твої бажання: \n\n";
+                        foreach ($wishes as $index => $wish) {
+                            $num = $index + 1;
+                            $responseText .= "{$num}. {$wish->title}\n";
+                        }
+                    }
+
+                    Telegram::sendMessage([
+                        'chat_id' => $chatId,
+                        'text' => $responseText
+                    ]);
+                    return response()->json(['ok' => true]);
+                }
+
                 if ($user->telegram_step === 'awaiting_wish_title') {
                     Wish::create([
                         'user_id' => $user->id,
