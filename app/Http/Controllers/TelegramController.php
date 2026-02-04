@@ -15,6 +15,7 @@ class TelegramController extends Controller
             $update = Telegram::commandsHandler(true);
 
             $message = $update->getMessage();
+            Log::info('Telegram message: ' . $update->getMessage());
             if (!$message) return response()->json(['ok' => true]);
 
             $chatId = $message->getChat()->getId();
