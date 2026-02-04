@@ -12,20 +12,8 @@ class StartCommand extends Command
 
     public function handle()
     {
-        $keyboard = [
-            ['➕ Створити бажання'],
-            ['📜 Мої бажання', '🎁 Що подарувати?']
-        ];
-
-        $reply_markup = Telegram::replyKeyboardMarkup([
-            'keyboard' => $keyboard,
-            'resize_keyboard' => true,
-            'one_time_keyboard' => false
-        ]);
-
         $this->replyWithMessage([
             'text' => "Привіт! Я твій помічник WishBee. 🐝\nДавай створювати твій список бажань!",
-            'reply_markup' => $reply_markup
         ]);
     }
 }
