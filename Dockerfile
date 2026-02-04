@@ -6,9 +6,15 @@ RUN apt-get update && apt-get install -y \
     curl \
     zip \
     unzip \
+    gnupg \
     libpng-dev \
     libonig-dev \
-    libxml2-dev
+    libxml2-dev \
+    && curl -sL https://deb.nodesource.com/setup_18.x | bash - \
+    && apt-get install -y nodejs \
+    && apt-get clean && rm -rf /var/lib/apt/lists/*
+
+RUN node -v && npm -v
 
 # PHP extensions
 RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd

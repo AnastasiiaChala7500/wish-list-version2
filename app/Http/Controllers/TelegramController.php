@@ -50,30 +50,17 @@ class TelegramController extends Controller
 
                 // 2. Button "📜 Мої бажання"
                 if ($text === '📜 Мої бажання') {
-                    $wishes = $user->wishes()->latest()->get();
+                    $url = config('app.url') . "/telegram/my-wishes?tg_id=" . $chatId;
 
-                    if ($wishes->isEmpty()) {
-                        Telegram::sendMessage(['chat_id' => $chatId, 'text' => "Твій список поки порожній. 🐝"]);
-                    } else {
-                        foreach ($wishes as $wish) {
-                            $keyboard = [
-                                'inline_keyboard' => [[
-                                    ['text' => '❌ Видалити', 'callback_data' => 'delete_wish_' . $wish->id]
-                                ]]
-                            ];
-
-                            $msg = "🎁 *{$wish->title}*";
-                            if ($wish->price) $msg .= "\n💰 Ціна: {$wish->price} {$wish->currency}";
-                            if ($wish->source_url) $msg .= "\n🔗 [Посилання на товар]({$wish->source_url})";
-
-                            Telegram::sendMessage([
-                                'chat_id' => $chatId,
-                                'text' => $msg,
-                                'parse_mode' => 'Markdown',
-                                'reply_markup' => json_encode($keyboard)
-                            ]);
-                        }
-                    }
+                    Telegram::sendMessage([
+                        'chat_id' => $chatId,
+                        'text' => "Натисни кнопку нижче, щоб відкрити свій список бажань:",
+                        'reply_markup' => json_encode([
+                            'inline_keyboard' => [[
+                                ['text' => '🚀 Відкрити вішліст', 'web_app' => ['url' => $url]]
+                            ]]
+                        ])
+                    ]);
                     return response()->json(['ok' => true]);
                 }
 
