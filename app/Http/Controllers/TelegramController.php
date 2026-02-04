@@ -2,44 +2,47 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class TelegramController extends Controller
 {
-    /**
-     * Telegram webhook endpoint.
-     * Telegram will POST updates here.
-     */
     public function webhook(Request $request)
     {
         try {
             $update = Telegram::commandsHandler(true);
 
-            if ($update && $update->getMessage()) {
-                $message = $update->getMessage();
-                $text = $message->getText();
-                $chatId = $message->getChat()->getId();
+            $message = $update->getMessage();
+            if (!$message) return response()->json(['ok' => true]);
 
-                if ($text === '➕ Створити бажання') {
-                    $this->handleCreateWish($chatId);
-                }
+            $chatId = $message->getChat()->getId();
+            $text = $message->getText();
+
+            $user = User::firstOrCreate(
+                ['telegram_id' => $chatId],
+                ['name' => $message->getFrom()->getFirstName() ?? 'User']
+            );
+
+            if ($text === '➕ Створити бажання') {
+                $this->handleCreateWish($chatId, $user);
             }
 
         } catch (\Throwable $e) {
-            Log::error('Telegram webhook error: ' . $e->getMessage());
+            Log::error('Telegram Error: ' . $e->getMessage());
         }
 
         return response()->json(['ok' => true]);
     }
-    protected function handleCreateWish($chatId)
+    protected function handleCreateWish($chatId, $user)
     {
+        $user->update(['telegram_step' => 'awaiting_wish_title']);
+
         Telegram::sendMessage([
             'chat_id' => $chatId,
-            'text' => "Чудово! Напиши назву свого бажання (наприклад: Новий iPhone або Похід у гори):"
+            'text' => "Чудово! Напиши назву свого бажання (наприклад: Політ на кулі):"
         ]);
-
     }
     /**
      * Register (or update) the Telegram webhook to point to our public URL.
