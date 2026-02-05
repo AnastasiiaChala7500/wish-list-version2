@@ -10,7 +10,6 @@ class WishWebController extends Controller
 {
     public function index(Request $request)
     {
-        // Для тесту передамо telegram_id в запиті
         $user = User::where('telegram_id', $request->query('tg_id'))->firstOrFail();
         $wishes = $user->wishes()->latest()->get();
 
