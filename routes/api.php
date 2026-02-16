@@ -25,4 +25,4 @@ Route::middleware('auth:sanctum')->group(function () {
 // Telegram webhook endpoint (no auth, Telegram posts here)
 Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])
     ->name('telegram.webhook');
-Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('telegram.wishes');
+//Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('telegram.wishes');
