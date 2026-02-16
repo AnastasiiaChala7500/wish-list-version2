@@ -24,18 +24,23 @@ class TitleStep implements StepHandlerInterface
     {
         $text = Telegram::getWebhookUpdate()->getMessage()->getText();
 
-        if (str_starts_with($text, '/')) return;
+        if ($text === '➕ Створити бажання' || $text === '📜 Мої бажання') {
+            Telegram::sendMessage([
+                'chat_id' => $user->telegram_id,
+                'text' => '⚠️ Будь ласка, спочатку введи назву свого бажання текстом:'
+            ]);
+            return;
+        }
 
         $wish = $this->wishManager->createManual($user, ['title' => $text]);
 
         $this->userManager->updateUser($user, [
-            'telegram_step' => 'awaiting_price_' . $wish->id
+            'telegram_step' => 'awaiting_price' . $wish->id
         ]);
 
         Telegram::sendMessage([
             'chat_id' => $user->telegram_id,
-            'text' => "Прийнято: *$text*. Тепер вкажи орієнтовну ціну (числом):",
-            'parse_mode' => 'Markdown'
+            'text' => "Назва «{$text}» прийнята! 💰 Яка орієнтовна ціна? (напиши тільки число)"
         ]);
     }
 }
