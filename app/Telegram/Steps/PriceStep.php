@@ -28,6 +28,9 @@ class PriceStep implements StepHandlerInterface
         $this->wishManager->updateWish($wishId, ['price' => (float)$text, 'currency' => 'UAH']);
         $this->userManager->updateUser($user, ['telegram_step' => 'awaiting_link_' . $wishId]);
 
-        Telegram::sendMessage(['chat_id' => $user->telegram_id, 'text' => "Додай посилання або напиши 'ні':"]);
+        Telegram::sendMessage([
+            'chat_id' => $user->telegram_id,
+            'text' => "Збережено! Тепер додай посилання на товар (або напиши 'ні'):"
+        ]);
     }
 }
