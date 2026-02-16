@@ -8,7 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\WishRequest;
 use App\Http\Requests\WishFromUrlRequest;
 use App\Http\Resources\WishResource;
-use App\Services\WishService;
+use App\Services\WishManager;
 use App\Exceptions\ManualInputRequiredException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +17,7 @@ use Illuminate\Http\Request;
 final class WishController extends Controller
 {
     public function __construct(
-        private readonly WishService $wishService,
+        private readonly WishManager $wishService,
     ) {}
 
     /**

@@ -1,7 +1,8 @@
 <?php
 
-namespace App\Http\Controllers;
+namespace App\Http\Controllers\Telegram;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Wish;
 use Illuminate\Http\Request;
