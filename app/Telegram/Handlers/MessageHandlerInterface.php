@@ -2,9 +2,11 @@
 
 namespace App\Telegram\Handlers;
 
+use App\Models\User;
+
 interface MessageHandlerInterface
 {
-    public function canHandle($message): bool;
+    public function canHandle(string $text): bool;
 
-    public function handle($message): void;
+    public function handle(User $user): void;
 }
