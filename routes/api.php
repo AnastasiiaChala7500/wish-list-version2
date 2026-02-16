@@ -1,12 +1,11 @@
 <?php
 
-use App\Http\Controllers\Api\WishController;
-use App\Http\Controllers\TelegramController;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\UserController;
-use App\Http\Controllers\WishWebController;
+use App\Http\Controllers\Api\WishController;
+use App\Http\Controllers\Telegram\TelegramController;
+use App\Http\Controllers\Telegram\WishWebController;
+use Illuminate\Support\Facades\Route;
 
 
 Route::post('/login', [AuthController::class, 'login'])

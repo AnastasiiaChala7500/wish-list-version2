@@ -69,4 +69,12 @@ class UserManager
     {
         return User::paginate($perPage);
     }
+
+    public function getOrCreateByTelegramId(int $chatId, array $data): User
+    {
+        return User::firstOrCreate(
+            ['telegram_id' => $chatId],
+            $data
+        );
+    }
 }
