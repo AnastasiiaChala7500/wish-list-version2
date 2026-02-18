@@ -17,8 +17,7 @@ class LinkStep implements StepHandlerInterface
 
     public function canHandle(string $step): bool
     {
-        return str_starts_with($step, 'awaiting_link_');
-    }
+        return str_starts_with($step, 'awaiting_link_');    }
 
     public function handle(User $user): void
     {
