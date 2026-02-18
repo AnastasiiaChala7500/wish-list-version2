@@ -35,7 +35,7 @@ class TitleStep implements StepHandlerInterface
         $wish = $this->wishManager->createManual($user, ['title' => $text]);
 
         $this->userManager->updateUser($user, [
-            'telegram_step' => 'awaiting_price' . $wish->id
+            'telegram_step' => 'awaiting_price_' . $wish->id
         ]);
 
         Telegram::sendMessage([
