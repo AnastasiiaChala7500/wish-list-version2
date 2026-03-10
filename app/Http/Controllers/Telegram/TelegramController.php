@@ -37,13 +37,6 @@ class TelegramController extends Controller
     {
         /** @var Message $message */
         $message = Telegram::getWebhookUpdate()->getMessage();
-
-        if (!$message instanceof Message) {
-            Log::info('TelegramController: webhook: $message is not instanceof Message', $message->toArray());
-
-            return response()->json(['ok' => true]);
-        }
-
         $user = $this->userManager->getOrCreateByTelegramId($message->getChat()->getId(), [
             'name' => $message->getFrom()->getFirstName()
         ]);
@@ -55,13 +48,10 @@ class TelegramController extends Controller
         }
 
         foreach ($this->stepHandlers as $handler) {
-            Log::info('TelegramController: webhook: ' . $text);
             if ($handler->canHandle($text)) {
                 $handler->handle($message, $user);
-                return response()->json(['ok' => true]);
             }
         }
-
 
         return response()->json(['ok' => true]);
     }
