@@ -9,7 +9,7 @@ use App\Models\Wish;
 use App\Exceptions\ManualInputRequiredException;
 use Illuminate\Pagination\LengthAwarePaginator;
 
-final readonly class WishManager
+final readonly class WishService
 {
     public function __construct(
         private UrlFetcher      $urlFetcher,
@@ -60,10 +60,5 @@ final readonly class WishManager
     public function getForUser(User $user, int $wishId): Wish
     {
         return $user->wishes()->findOrFail($wishId);
-    }
-
-    public function updateWish(int $wishId, array $data): void
-    {
-        Wish::where('id', $wishId)->update($data);
     }
 }
