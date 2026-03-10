@@ -5,7 +5,6 @@ namespace App\Telegram\Commands;
 
 use Telegram\Bot\Commands\Command;
 use Telegram\Bot\Keyboard\Keyboard;
-use App\Services\UserManager;
 
 class StartCommand extends Command
 {
@@ -14,14 +13,6 @@ class StartCommand extends Command
 
     public function handle()
     {
-//        $chatId = $this->getUpdate()->getMessage()->getChat()->getId();
-//        $userManager = app(UserManager::class);
-//        $user = $userManager->getOrCreateByTelegramId($chatId, [
-//            'name' => $this->getUpdate()->getMessage()->getFrom()->getFirstName()
-//        ]);
-//
-//        $userManager->updateUser($user, ['telegram_step' => null]);
-
         $keyboard = [
             ['test'],
             ['➕ Створити бажання'],
