@@ -1,10 +1,11 @@
 <?php
 
+
 namespace App\Telegram\Commands;
 
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Commands\Command;
 use Telegram\Bot\Keyboard\Keyboard;
-use Telegram\Bot\Laravel\Facades\Telegram;
 
 class StartCommand extends Command
 {
@@ -13,8 +14,9 @@ class StartCommand extends Command
 
     public function handle()
     {
-        // Створюємо кнопки
+        Log::info('StartCommand: handle');
         $keyboard = [
+            ['test'],
             ['➕ Створити бажання'],
             ['📜 Мої бажання', '🎁 Що подарувати?']
         ];
@@ -26,7 +28,7 @@ class StartCommand extends Command
         ]);
 
         $this->replyWithMessage([
-            'text' => "Привіт! Я твій помічник WishBee. 🐝\nДавай створювати твій список бажань!",
+            'text' => "Привіт! Я твій помічник WishBee. 🐝\nТвій стейт скинуто. Давай почнемо спочатку!",
             'reply_markup' => $reply_markup
         ]);
     }
