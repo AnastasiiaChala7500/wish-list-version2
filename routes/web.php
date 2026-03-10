@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Telegram\TelegramController;
 use App\Http\Controllers\Telegram\WishWebController;
 use Illuminate\Support\Facades\Route;
 
@@ -19,5 +20,7 @@ Route::middleware('auth')->group(function () {
 });
 
 Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('telegram.wishes');
+Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])
+    ->name('telegram.webhook');
 
 require __DIR__.'/auth.php';
