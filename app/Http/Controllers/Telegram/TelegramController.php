@@ -47,8 +47,7 @@ class TelegramController extends Controller
         $user = $this->userManager->getOrCreateByTelegramId($message->getChat()->getId(), [
             'name' => $message->getFrom()->getFirstName()
         ]);
-        $text = $message->getText();
-        $telegram_step = $user->telegram_step;
+        $text = $user->telegram_step ?? $message->getText();
 
         if (str_starts_with($text, '/')) {
             Telegram::commandsHandler(true);
@@ -57,7 +56,7 @@ class TelegramController extends Controller
 
         foreach ($this->stepHandlers as $handler) {
             Log::info('TelegramController: webhook: ' . $text);
-            if ($handler->canHandle($text) || $handler->canHandle($telegram_step)) {
+            if ($handler->canHandle($text)) {
                 $handler->handle($message, $user);
                 return response()->json(['ok' => true]);
             }
