@@ -23,4 +23,8 @@ Route::get('/telegram/my-wishes', [WishWebController::class, 'index'])->name('te
 Route::post('/telegram/webhook', [TelegramController::class, 'webhook'])
     ->name('telegram.webhook');
 
+// Endpoint to register webhook with Telegram (run once after deploy)
+Route::get('/telegram/set-webhook', [TelegramController::class, 'setWebhook'])
+    ->name('telegram.setWebhook');
+
 require __DIR__.'/auth.php';
