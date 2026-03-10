@@ -37,6 +37,7 @@ class TelegramController extends Controller
     {
         /** @var Message $message */
         $message = Telegram::getWebhookUpdate()->getMessage();
+        //TODO: refactor
         $user = $this->userManager->getOrCreateByTelegramId($message->getChat()->getId(), [
             'name' => $message->getFrom()->getFirstName()
         ]);
