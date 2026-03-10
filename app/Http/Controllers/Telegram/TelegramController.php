@@ -29,7 +29,6 @@ class TelegramController extends Controller
 
     public function webhook(Request $request)
     {
-        // 1. Отримуємо оновлення БЕЗ автоматичного виконання команд поки що
         $update = Telegram::getWebhookUpdate();
         $message = $update->getMessage();
 
@@ -45,13 +44,11 @@ class TelegramController extends Controller
         \Log::info("USER_{$user->id} STEP: " . ($user->telegram_step ?? 'NULL'));
         \Log::info("USER_{$user->id} TEXT: " . $text);
 
-        // 2. Якщо це команда /start, нехай її обробить SDK
         if (str_starts_with($text, '/')) {
             Telegram::commandsHandler(true);
             return response()->json(['ok' => true]);
         }
 
-        // 3. Обробка КРОКІВ (States)
         if ($user->telegram_step) {
             foreach ($this->stepHandlers as $handler) {
                 if ($handler->canHandle($user->telegram_step)) {
@@ -62,7 +59,6 @@ class TelegramController extends Controller
             }
         }
 
-        // 4. Обробка КНОПОК
         foreach ($this->messageHandlers as $handler) {
             if ($handler->canHandle($text)) {
                 \Log::info("MATCHED MESSAGE HANDLER: " . get_class($handler));
