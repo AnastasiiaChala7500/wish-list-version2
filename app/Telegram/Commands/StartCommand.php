@@ -14,15 +14,16 @@ class StartCommand extends Command
 
     public function handle()
     {
-        $chatId = $this->getUpdate()->getMessage()->getChat()->getId();
-        $userManager = app(UserManager::class);
-        $user = $userManager->getOrCreateByTelegramId($chatId, [
-            'name' => $this->getUpdate()->getMessage()->getFrom()->getFirstName()
-        ]);
-
-        $userManager->updateUser($user, ['telegram_step' => null]);
+//        $chatId = $this->getUpdate()->getMessage()->getChat()->getId();
+//        $userManager = app(UserManager::class);
+//        $user = $userManager->getOrCreateByTelegramId($chatId, [
+//            'name' => $this->getUpdate()->getMessage()->getFrom()->getFirstName()
+//        ]);
+//
+//        $userManager->updateUser($user, ['telegram_step' => null]);
 
         $keyboard = [
+            ['test'],
             ['➕ Створити бажання'],
             ['📜 Мої бажання', '🎁 Що подарувати?']
         ];
