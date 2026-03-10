@@ -3,31 +3,65 @@
 namespace App\Http\Controllers\Telegram;
 
 use App\Http\Controllers\Controller;
+use App\Services\UserManager;
+use App\Telegram\Handlers\CreateWishHandler;
+use App\Telegram\Steps\LinkStep;
+use App\Telegram\Steps\PriceStep;
+use App\Telegram\Steps\TitleStep;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 
 class TelegramController extends Controller
 {
-    public function webhook(Request $request)
+    private array $stepHandlers;
+    private array $messageHandlers;
+
+    public function __construct(
+        private readonly UserManager $userManager,
+        TitleStep                    $titleStep,
+        PriceStep                    $priceStep,
+        LinkStep                     $linkStep,
+        CreateWishHandler            $createHandler
+    ) {
+        $this->stepHandlers = [$titleStep, $priceStep, $linkStep];
+        $this->messageHandlers = [$createHandler];
+    }
+
+    public function webhook(Request $request): JsonResponse
     {
-        try {
-            $update = Telegram::commandsHandler(true);
+        $update = Telegram::getWebhookUpdate();
+        $message = $update->getMessage();
 
-            $message = $update->getMessage();
-            if ($message && $message->has('text')) {
-                $text = $message->getText();
-                $chatId = $message->getChat()->getId();
+        if (!$message->has('text')) return response()->json(['ok' => true]);
 
-                if ($text === '➕ Створити бажання') {
-                    Telegram::sendMessage([
-                        'chat_id' => $chatId,
-                        'text' => 'Чудово! Напиши назву свого бажання (наприклад: Політ на повітряній кулі):'
-                    ]);
+        $chatId = $message->getChat()->getId();
+        $text = $message->getText();
+
+        $user = $this->userManager->getOrCreateByTelegramId($chatId, [
+            'name' => $message->getFrom()->getFirstName()
+        ]);
+
+
+        if (str_starts_with($text, '/')) {
+            Telegram::commandsHandler(true);
+            return response()->json(['ok' => true]);
+        }
+
+        if ($user->telegram_step) {
+            foreach ($this->stepHandlers as $handler) {
+                if ($handler->canHandle($user->telegram_step)) {
+                    $handler->handle($user);
+                    return response()->json(['ok' => true]);
                 }
             }
-        } catch (\Throwable $e) {
-            Log::error('Telegram Error: ' . $e->getMessage());
+        }
+
+        foreach ($this->messageHandlers as $handler) {
+            if ($handler->canHandle($text)) {
+                $handler->handle($user);
+                return response()->json(['ok' => true]);
+            }
         }
 
         return response()->json(['ok' => true]);
