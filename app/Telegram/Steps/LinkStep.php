@@ -13,16 +13,19 @@ class LinkStep implements StepHandlerInterface
     public function __construct(
         private UserManager $userManager,
         private WishManager $wishManager
-    ) {}
+    )
+    {
+    }
 
     public function canHandle(string $step): bool
     {
-        return str_starts_with($step, 'awaiting_link_');    }
+        return str_starts_with($step, 'awaiting_link_');
+    }
 
     public function handle(Message $message, User $user): void
     {
         $text = $message->getText();
-        $wishId = (int) str_replace('awaiting_link_', '', $user->telegram_step);
+        $wishId = (int)str_replace('awaiting_link_', '', $user->telegram_step);
         $url = filter_var($text, FILTER_VALIDATE_URL) ? $text : null;
 
         $this->wishManager->updateWish($wishId, ['source_url' => $url]);

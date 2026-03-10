@@ -56,6 +56,7 @@ class TelegramController extends Controller
         }
 
         foreach ($this->stepHandlers as $handler) {
+            Log::info('TelegramController: webhook: ' . $text);
             if ($handler->canHandle($text) || $handler->canHandle($telegram_step)) {
                 $handler->handle($message, $user);
                 return response()->json(['ok' => true]);
