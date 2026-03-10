@@ -12,6 +12,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Telegram\Bot\Objects\Message;
 
 class TelegramController extends Controller
 {
@@ -24,21 +25,27 @@ class TelegramController extends Controller
         PriceStep                    $priceStep,
         LinkStep                     $linkStep,
         CreateWishHandler            $createHandler
-    ) {
+    )
+    {
         $this->stepHandlers = [$titleStep, $priceStep, $linkStep];
         $this->messageHandlers = [$createHandler];
     }
 
     public function webhook(Request $request): JsonResponse
     {
-        $update = Telegram::getWebhookUpdate();
-        $message = $update->getMessage();
-        Log::info('StartCommand: handle', $message->toArray());
-        if (!$message->has('text')) return response()->json(['ok' => true]);
+        /** @var Message $message */
+        $message = Telegram::getWebhookUpdate()->getMessage();
 
-        $chatId = $message->getChat()->getId();
+        if (!$message instanceof Message) {
+            Log::info('TelegramController: webhook: $message is not instanceof Message', $message->toArray());
+
+            return response()->json(['ok' => true]);
+        }
+
         $text = $message->getText();
+        $chatId = $message->getChat()->getId();
 
+        //TODO: refactor it
         $user = $this->userManager->getOrCreateByTelegramId($chatId, [
             'name' => $message->getFrom()->getFirstName()
         ]);
