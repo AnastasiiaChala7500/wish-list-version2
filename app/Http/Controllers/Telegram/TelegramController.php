@@ -32,7 +32,7 @@ class TelegramController extends Controller
     public function webhook(Request $request): JsonResponse
     {
         $update = Telegram::getWebhookUpdate();
-        Log::info('StartCommand: handle', $update);
+        Log::info('StartCommand: handle', $update->toArray());
         $message = $update->getMessage();
 
         if (!$message->has('text')) return response()->json(['ok' => true]);
