@@ -5,32 +5,26 @@ namespace App\Telegram\Steps;
 use App\Models\User;
 use App\Services\UserManager;
 use App\Services\WishManager;
-use App\Telegram\Handlers\StepHandlerInterface;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Telegram\Bot\Objects\Message;
 
 class TitleStep implements StepHandlerInterface
 {
+    const STEP = 'awaiting_wish_title';
+
     public function __construct(
-        private UserManager $userManager,
-        private WishManager $wishManager
+        private readonly UserManager $userManager,
+        private readonly WishManager $wishManager
     ) {}
 
     public function canHandle(string $step): bool
     {
-        return $step === 'awaiting_wish_title';
+        return $step === self::STEP;
     }
 
-    public function handle(User $user): void
+    public function handle(Message $message, User $user): void
     {
-        $text = Telegram::getWebhookUpdate()->getMessage()->getText();
-
-        if ($text === '➕ Створити бажання' || $text === '📜 Мої бажання') {
-            Telegram::sendMessage([
-                'chat_id' => $user->telegram_id,
-                'text' => '⚠️ Будь ласка, спочатку введи назву свого бажання текстом:'
-            ]);
-            return;
-        }
+        $text = $message->getText();
 
         $wish = $this->wishManager->createManual($user, ['title' => $text]);
 

@@ -5,8 +5,8 @@ namespace App\Telegram\Steps;
 use App\Models\User;
 use App\Services\UserManager;
 use App\Services\WishManager;
-use App\Telegram\Handlers\StepHandlerInterface;
 use Telegram\Bot\Laravel\Facades\Telegram;
+use Telegram\Bot\Objects\Message;
 
 class LinkStep implements StepHandlerInterface
 {
@@ -19,9 +19,9 @@ class LinkStep implements StepHandlerInterface
     {
         return str_starts_with($step, 'awaiting_link_');    }
 
-    public function handle(User $user): void
+    public function handle(Message $message, User $user): void
     {
-        $text = Telegram::getWebhookUpdate()->getMessage()->getText();
+        $text = $message->getText();
         $wishId = (int) str_replace('awaiting_link_', '', $user->telegram_step);
         $url = filter_var($text, FILTER_VALIDATE_URL) ? $text : null;
 

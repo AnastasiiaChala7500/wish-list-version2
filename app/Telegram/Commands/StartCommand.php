@@ -1,9 +1,9 @@
 <?php
 
+declare(strict_types=1);
 
 namespace App\Telegram\Commands;
 
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Commands\Command;
 use Telegram\Bot\Keyboard\Keyboard;
 
@@ -12,11 +12,9 @@ class StartCommand extends Command
     protected string $name = 'start';
     protected string $description = 'Запуск бота та головне меню';
 
-    public function handle()
+    public function handle(): void
     {
-        Log::info('StartCommand: handle');
         $keyboard = [
-            ['test'],
             ['➕ Створити бажання'],
             ['📜 Мої бажання', '🎁 Що подарувати?']
         ];
