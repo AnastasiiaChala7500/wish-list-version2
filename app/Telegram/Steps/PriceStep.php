@@ -17,7 +17,7 @@ class PriceStep implements StepHandlerInterface
 
     public function canHandle(string $step): bool
     {
-        return str_starts_with($step, 'awaiting_price_');
+        return str_starts_with($step, 'awaiting_price');
     }
 
     public function handle(Message $message, TelegramUser $telegramUser): void
