@@ -4,7 +4,6 @@ namespace App\Telegram\Steps;
 
 use App\Models\TelegramUser;
 use App\Services\TelegramUserManager;
-use App\Services\UserManager;
 use App\Services\WishManager;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
