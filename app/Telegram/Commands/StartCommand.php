@@ -7,6 +7,7 @@ namespace App\Telegram\Commands;
 use App\Services\TelegramUserManager;
 use Telegram\Bot\Commands\Command;
 use Telegram\Bot\Keyboard\Keyboard;
+use Telegram\Bot\Objects\Message;
 
 class StartCommand extends Command
 {
@@ -15,10 +16,10 @@ class StartCommand extends Command
 
     public function handle(): void
     {
-        $tgId = $this->getUpdate()->getMessage()->getFrom()->getId();
-
+        /** @var Message $message */
+        $message = $this->getUpdate()->getMessage();
         $telegramUserManager = app(TelegramUserManager::class);
-        $telegramUser = $telegramUserManager->getOrCreate($tgId, []);
+        $telegramUser = $telegramUserManager->resolveUserFromMessage($message);
         $telegramUser->updateStep($telegramUser, null, []);
 
         $keyboard = [

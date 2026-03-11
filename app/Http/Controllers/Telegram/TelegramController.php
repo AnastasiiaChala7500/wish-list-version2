@@ -3,10 +3,8 @@
 namespace App\Http\Controllers\Telegram;
 
 use App\Http\Controllers\Controller;
-use App\Models\TelegramUser;
 use App\Services\TelegramUserManager;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
 use App\Services\TelegramStepRouter;
@@ -32,24 +30,12 @@ class TelegramController extends Controller
             return $this->ok();
         }
 
-        $telegramUser = $this->resolveUser($message);
+        $telegramUser = $this->telegramUserManager->resolveUserFromMessage($message);
 
         $this->stepRouter->handle($message, $telegramUser);
 
         return $this->ok();
 
-    }
-
-    private function resolveUser(Message $message): TelegramUser
-    {
-        Log::info('Resolving user', ['message' => $message]);;
-        return $this->telegramUserManager->getOrCreate(
-            $message->getChat()->getId(),
-            [
-                'first_name' => $message->getFrom()->getFirstName() ?? 'Unknown',
-                'username'   => $message->getFrom()->getUsername() ?? 'Unknown',
-            ]
-        );
     }
 
     private function isCommand(Message $message): bool

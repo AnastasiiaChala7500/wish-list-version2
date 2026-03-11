@@ -4,9 +4,22 @@ namespace App\Services;
 
 use App\Models\TelegramUser;
 use App\Models\User;
+use Illuminate\Support\Facades\Log;
+use Telegram\Bot\Objects\Message;
 
 class TelegramUserManager
 {
+    public function resolveUserFromMessage(Message $message): TelegramUser
+    {
+        return $this->getOrCreate(
+            $message->getChat()->getId(),
+            [
+                'first_name' => $message->getFrom()->getFirstName(),
+                'username'   => $message->getFrom()->getUsername(),
+            ]
+        );
+    }
+
     public function getOrCreate(int $telegramId, array $data): TelegramUser
     {
         /** @var TelegramUser $tgUser */
@@ -20,8 +33,8 @@ class TelegramUserManager
             $tgUser = TelegramUser::create([
                 'telegram_id' => $telegramId,
                 'user_id'     => $user->id,
-                'first_name'  => $data['first_name'] ?? null,
-                'username'    => $data['username'] ?? null,
+                'first_name'  => $data['first_name'] ?? 'Unknown',
+                'username'    => $data['username'] ?? 'Unknown',
             ]);
         }
 
