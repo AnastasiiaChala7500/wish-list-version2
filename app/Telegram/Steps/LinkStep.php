@@ -38,7 +38,7 @@ class LinkStep implements StepHandlerInterface
         $telegramUser->update(['data' => null]);
 
         Telegram::sendMessage([
-            'chat_id' => $telegramUser->telegram_id,
+            'chat_id' => $telegramUser->chat_id,
             'text' => "✅ Бажання додано до вулика!"
         ]);
     }

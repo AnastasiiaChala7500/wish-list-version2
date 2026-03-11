@@ -34,7 +34,7 @@ class TitleStep implements StepHandlerInterface
 
 
         Telegram::sendMessage([
-            'chat_id' => $telegramUser->telegram_id,
+            'chat_id' => $telegramUser->chat_id,
             'text' => "Назва «{$text}» прийнята! 💰 Яка орієнтовна ціна? (напиши тільки число)"
         ]);
     }

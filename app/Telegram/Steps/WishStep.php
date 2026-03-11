@@ -23,7 +23,7 @@ class WishStep implements StepHandlerInterface
         $this->telegramUserManager->updateStep($telegramUser, 'awaiting_wish_title');
 
         Telegram::sendMessage([
-            'chat_id' => $telegramUser->telegram_id,
+            'chat_id' => $telegramUser->chat_id,
             'text' => '📝 Введи назву бажання:'
         ]);
     }

@@ -28,7 +28,7 @@ class PriceStep implements StepHandlerInterface
 
         if (!$wishId) {
             Telegram::sendMessage([
-                'chat_id' => $telegramUser->telegram_id,
+                'chat_id' => $telegramUser->chat_id,
                 'text' => "❌ Помилка: контекст втрачено. Спробуйте створити бажання заново."
             ]);
             return;
@@ -45,14 +45,14 @@ class PriceStep implements StepHandlerInterface
             $this->telegramUserManager->updateStep($telegramUser, 'awaiting_link');
 
             Telegram::sendMessage([
-                'chat_id' => $telegramUser->telegram_id,
+                'chat_id' => $telegramUser->chat_id,
                 'text' => "💰 Ціна {$cleanPrice} грн прийнята! Тепер надішли посилання на товар:"
             ]);
 
 
         } catch (\Throwable $e) {
             Telegram::sendMessage([
-                'chat_id' => $telegramUser ->telegram_id,
+                'chat_id' => $telegramUser->chat_id,
                 'text' => "❌ Не вдалося зберегти ціну. Перевір, чи вказано число."
             ]);
         }
