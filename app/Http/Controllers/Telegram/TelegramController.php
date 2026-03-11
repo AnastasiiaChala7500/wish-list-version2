@@ -11,9 +11,7 @@ use App\Telegram\Steps\TitleStep;
 use App\Telegram\Steps\WishStep;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
-use Telegram\Bot\Objects\Message;
 
 class TelegramController extends Controller
 {
