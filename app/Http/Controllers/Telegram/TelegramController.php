@@ -3,57 +3,68 @@
 namespace App\Http\Controllers\Telegram;
 
 use App\Http\Controllers\Controller;
-use App\Services\UserManager;
-use App\Telegram\Steps\LinkStep;
-use App\Telegram\Steps\PriceStep;
+use App\Services\TelegramUserManager;
 use App\Telegram\Steps\StepHandlerInterface;
-use App\Telegram\Steps\TitleStep;
-use App\Telegram\Steps\WishStep;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
 
 class TelegramController extends Controller
 {
     /**
-     * @var StepHandlerInterface[]
+     * @param StepHandlerInterface[] $stepHandlers
      */
-    private array $stepHandlers;
-
     public function __construct(
-        private readonly UserManager $userManager,
-        TitleStep                    $titleStep,
-        PriceStep                    $priceStep,
-        LinkStep                     $linkStep,
-        WishStep                     $wishStep,
-    )
-    {
-        $this->stepHandlers = [$titleStep, $priceStep, $linkStep, $wishStep];
-    }
+        private readonly TelegramUserManager $tgUserManager,
+        private readonly iterable $stepHandlers,
+    ) {}
 
-    public function webhook(Request $request): JsonResponse
+    public function webhook(): JsonResponse
     {
-        /** @var Message $message */
         $message = Telegram::getWebhookUpdate()->getMessage();
-        //TODO: refactor
-        $user = $this->userManager->getOrCreateByTelegramId($message->getChat()->getId(), [
-            'name' => $message->getFrom()->getFirstName()
-        ]);
-        $text = $user->telegram_step ?? $message->getText();
 
-        if (str_starts_with($text, '/')) {
-            Telegram::commandsHandler(true);
-            return response()->json(['ok' => true]);
+        if (!$message instanceof Message) {
+            return $this->ok();
         }
 
+        if ($this->isCommand($message)) {
+            Telegram::commandsHandler(true);
+            return $this->ok();
+        }
+
+        $tgUser = $this->resolveUser($message);
+        $state = $tgUser->step ?? $message->getText();
+
         foreach ($this->stepHandlers as $handler) {
-            if ($handler->canHandle($text)) {
-                $handler->handle($message, $user);
+            if ($handler->canHandle($state)) {
+                $handler->handle($message, $tgUser);
+                break;
             }
         }
 
+        return $this->ok();
+    }
+
+    private function resolveUser(Message $message)
+    {
+        return $this->tgUserManager->getOrCreate(
+            $message->getChat()->getId(),
+            [
+                'first_name' => $message->getFrom()->getFirstName(),
+                'username'   => $message->getFrom()->getUsername(),
+            ]
+        );
+    }
+
+    private function isCommand(Message $message): bool
+    {
+        $text = $message->getText();
+
+        return $text && str_starts_with($text, '/');
+    }
+
+    private function ok(): JsonResponse
+    {
         return response()->json(['ok' => true]);
     }
 }

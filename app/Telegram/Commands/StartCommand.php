@@ -14,6 +14,12 @@ class StartCommand extends Command
 
     public function handle(): void
     {
+        $tgId = $this->getUpdate()->getMessage()->getFrom()->getId();
+
+        $telegramUserManager = app(\App\Services\TelegramUserManager::class);
+        $telegramUser = $telegramUserManager->getOrCreate($tgId, []);
+        $telegramUser->updateStep($telegramUser, null, []);
+
         $keyboard = [
             ['➕ Створити бажання'],
             ['📜 Мої бажання', '🎁 Що подарувати?']

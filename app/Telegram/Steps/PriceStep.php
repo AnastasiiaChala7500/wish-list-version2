@@ -2,8 +2,8 @@
 
 namespace App\Telegram\Steps;
 
-use App\Models\User;
-use App\Services\UserManager;
+use App\Models\TelegramUser;
+use App\Services\TelegramUserManager;
 use App\Services\WishManager;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
@@ -11,7 +11,7 @@ use Telegram\Bot\Objects\Message;
 class PriceStep implements StepHandlerInterface
 {
     public function __construct(
-        private UserManager $userManager,
+        private readonly TelegramUserManager $telegramUserManager,
         private WishManager $wishManager
     ) {}
 
@@ -20,42 +20,40 @@ class PriceStep implements StepHandlerInterface
         return str_starts_with($step, 'awaiting_price_');
     }
 
-    public function handle(Message $message, User $user): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
         $text = $message->getText();
 
-        $wishId = (int) str_replace('awaiting_price_', '', $user->telegram_step);
+        $wishId = $tgUser->data['current_wish_id'] ?? null;
 
-        Telegram::sendMessage(['chat_id' => $user->telegram_id, 'text' => "🔍 Обробляю ціну для ID: $wishId..."]);
+        if (!$wishId) {
+            Telegram::sendMessage([
+                'chat_id' => $telegramUser->telegram_id,
+                'text' => "❌ Помилка: контекст втрачено. Спробуйте створити бажання заново."
+            ]);
+            return;
+        }
 
         $cleanPrice = preg_replace('/[^0-9.]/', '', $text);
 
         try {
-            // 2. Спроба оновити базу
             $this->wishManager->updateWish($wishId, [
                 'price' => (float)$cleanPrice,
                 'currency' => 'UAH'
             ]);
 
-            Telegram::sendMessage(['chat_id' => $user->telegram_id, 'text' => "✅ База оновлена!"]);
-
-            // 3. Зміна кроку
-            $this->userManager->updateUser($user, [
-                'telegram_step' => 'awaiting_link_' . $wishId
-            ]);
-
-            Telegram::sendMessage(['chat_id' => $user->telegram_id, 'text' => "✅ Крок змінено!"]);
+            $this->telegramUserManager->updateStep($telegramUser, 'awaiting_link');
 
             Telegram::sendMessage([
-                'chat_id' => $user->telegram_id,
-                'text' => "💰 Ціна {$cleanPrice} грн прийнята! Тепер надішли посилання:"
+                'chat_id' => $telegramUser->telegram_id,
+                'text' => "💰 Ціна {$cleanPrice} грн прийнята! Тепер надішли посилання на товар:"
             ]);
+
 
         } catch (\Throwable $e) {
-            // Якщо впаде тут - ми побачимо помилку прямо в Telegram!
             Telegram::sendMessage([
-                'chat_id' => $user->telegram_id,
-                'text' => "❌ СТАЛАСЯ ПОМИЛКА: " . $e->getMessage()
+                'chat_id' => $telegramUser ->telegram_id,
+                'text' => "❌ Не вдалося зберегти ціну. Перевір, чи вказано число."
             ]);
         }
     }

@@ -2,8 +2,8 @@
 
 namespace App\Telegram\Steps;
 
-use App\Models\User;
-use App\Services\UserManager;
+use App\Models\TelegramUser;
+use App\Services\TelegramUserManager;
 use App\Services\WishManager;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
@@ -11,7 +11,7 @@ use Telegram\Bot\Objects\Message;
 class LinkStep implements StepHandlerInterface
 {
     public function __construct(
-        private UserManager $userManager,
+        private TelegramUserManager $telegramUserManager,
         private WishManager $wishManager
     )
     {
@@ -19,18 +19,27 @@ class LinkStep implements StepHandlerInterface
 
     public function canHandle(string $step): bool
     {
-        return str_starts_with($step, 'awaiting_link_');
+        return $step === 'awaiting_link';
     }
 
-    public function handle(Message $message, User $user): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
         $text = $message->getText();
-        $wishId = (int)str_replace('awaiting_link_', '', $user->telegram_step);
+        $wishId = $telegramUser->data['current_wish_id'] ?? null;
+
         $url = filter_var($text, FILTER_VALIDATE_URL) ? $text : null;
 
-        $this->wishManager->updateWish($wishId, ['source_url' => $url]);
-        $this->userManager->updateUser($user, ['telegram_step' => null]);
+        if (!$wishId) {
+            $this->wishManager->updateWish($wishId, ['source_url' => $url]);
+        }
 
-        Telegram::sendMessage(['chat_id' => $user->telegram_id, 'text' => "✅ Бажання додано до вулика!"]);
+        $this->telegramUserManager->updateStep($telegramUser, null,[]);
+
+        $telegramUser->update(['data' => null]);
+
+        Telegram::sendMessage([
+            'chat_id' => $telegramUser->telegram_id,
+            'text' => "✅ Бажання додано до вулика!"
+        ]);
     }
 }
