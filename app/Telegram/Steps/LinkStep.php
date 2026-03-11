@@ -11,7 +11,7 @@ use Telegram\Bot\Objects\Message;
 class LinkStep implements StepHandlerInterface
 {
     public function __construct(
-        private TelegramUserManager $tgUserManager,
+        private TelegramUserManager $telegramUserManager,
         private WishManager $wishManager
     )
     {
@@ -22,10 +22,10 @@ class LinkStep implements StepHandlerInterface
         return $step === 'awaiting_link';
     }
 
-    public function handle(Message $message, TelegramUser $tgUser): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
         $text = $message->getText();
-        $wishId = $tgUser->data['current_wish_id'] ?? null;
+        $wishId = $telegramUser->data['current_wish_id'] ?? null;
 
         $url = filter_var($text, FILTER_VALIDATE_URL) ? $text : null;
 
@@ -33,12 +33,12 @@ class LinkStep implements StepHandlerInterface
             $this->wishManager->updateWish($wishId, ['source_url' => $url]);
         }
 
-        $this->tgUserManager->updateStep($tgUser, null,[]);
+        $this->telegramUserManager->updateStep($telegramUser, null,[]);
 
-        $tgUser->update(['data' => null]);
+        $telegramUser->update(['data' => null]);
 
         Telegram::sendMessage([
-            'chat_id' => $tgUser->telegram_id,
+            'chat_id' => $telegramUser->telegram_id,
             'text' => "✅ Бажання додано до вулика!"
         ]);
     }

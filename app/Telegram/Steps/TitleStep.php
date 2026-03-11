@@ -13,7 +13,7 @@ class TitleStep implements StepHandlerInterface
     const STEP = 'awaiting_wish_title';
 
     public function __construct(
-        private readonly TelegramUserManager $tgUserManager,
+        private readonly TelegramUserManager $telegramUserManager,
         private readonly WishManager $wishManager
     ) {}
 
@@ -22,19 +22,19 @@ class TitleStep implements StepHandlerInterface
         return $step === self::STEP;
     }
 
-    public function handle(Message $message, TelegramUser $tgUser): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
         $text = $message->getText();
 
-        $wish = $this->wishManager->createManual($tgUser->user, ['title' => $text]);
+        $wish = $this->wishManager->createManual($telegramUser->user, ['title' => $text]);
 
-        $this->tgUserManager->updateStep($tgUser, 'awaiting_price', [
+        $this->telegramUserManager->updateStep($telegramUser, 'awaiting_price', [
             'current_wish_id' => $wish->id
         ]);
 
 
         Telegram::sendMessage([
-            'chat_id' => $tgUser->telegram_id,
+            'chat_id' => $telegramUser->telegram_id,
             'text' => "Назва «{$text}» прийнята! 💰 Яка орієнтовна ціна? (напиши тільки число)"
         ]);
     }

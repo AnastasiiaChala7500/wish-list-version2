@@ -10,7 +10,7 @@ use Telegram\Bot\Objects\Message;
 class WishStep implements StepHandlerInterface
 {
     public function __construct(
-        private readonly TelegramUserManager $tgUserManager,
+        private readonly TelegramUserManager $telegramUserManager,
     ) {}
 
     public function canHandle(string $step): bool
@@ -18,12 +18,12 @@ class WishStep implements StepHandlerInterface
         return $step === '➕ Створити бажання';
     }
 
-    public function handle(Message $message, TelegramUser $tgUser): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
-        $this->tgUserManager->updateStep($tgUser, 'awaiting_wish_title');
+        $this->telegramUserManager->updateStep($telegramUser, 'awaiting_wish_title');
 
         Telegram::sendMessage([
-            'chat_id' => $tgUser->telegram_id,
+            'chat_id' => $telegramUser->telegram_id,
             'text' => '📝 Введи назву бажання:'
         ]);
     }

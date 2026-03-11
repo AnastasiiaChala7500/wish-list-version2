@@ -9,7 +9,7 @@ class TelegramUser extends Model
 {
     protected $fillable = [
         'user_id',
-        'telegram_id',
+        'chat_id',
         'username',
         'first_name',
         'step',

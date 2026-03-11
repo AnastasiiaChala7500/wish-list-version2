@@ -16,9 +16,9 @@ class StartCommand extends Command
     {
         $tgId = $this->getUpdate()->getMessage()->getFrom()->getId();
 
-        $tgUserManager = app(\App\Services\TelegramUserManager::class);
-        $tgUser = $tgUserManager->getOrCreate($tgId, []);
-        $tgUserManager->updateStep($tgUser, null, []);
+        $telegramUserManager = app(\App\Services\TelegramUserManager::class);
+        $telegramUser = $telegramUserManager->getOrCreate($tgId, []);
+        $telegramUser->updateStep($telegramUser, null, []);
 
         $keyboard = [
             ['➕ Створити бажання'],

@@ -11,7 +11,7 @@ use Telegram\Bot\Objects\Message;
 class PriceStep implements StepHandlerInterface
 {
     public function __construct(
-        private readonly TelegramUserManager $tgUserManager,
+        private readonly TelegramUserManager $telegramUserManager,
         private WishManager $wishManager
     ) {}
 
@@ -20,7 +20,7 @@ class PriceStep implements StepHandlerInterface
         return str_starts_with($step, 'awaiting_price_');
     }
 
-    public function handle(Message $message, TelegramUser $tgUser): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
         $text = $message->getText();
 
@@ -28,7 +28,7 @@ class PriceStep implements StepHandlerInterface
 
         if (!$wishId) {
             Telegram::sendMessage([
-                'chat_id' => $tgUser->telegram_id,
+                'chat_id' => $telegramUser->telegram_id,
                 'text' => "❌ Помилка: контекст втрачено. Спробуйте створити бажання заново."
             ]);
             return;
@@ -42,17 +42,17 @@ class PriceStep implements StepHandlerInterface
                 'currency' => 'UAH'
             ]);
 
-            $this->tgUserManager->updateStep($tgUser, 'awaiting_link');
+            $this->telegramUserManager->updateStep($telegramUser, 'awaiting_link');
 
             Telegram::sendMessage([
-                'chat_id' => $tgUser->telegram_id,
+                'chat_id' => $telegramUser->telegram_id,
                 'text' => "💰 Ціна {$cleanPrice} грн прийнята! Тепер надішли посилання на товар:"
             ]);
 
 
         } catch (\Throwable $e) {
             Telegram::sendMessage([
-                'chat_id' => $tgUser->telegram_id,
+                'chat_id' => $telegramUser ->telegram_id,
                 'text' => "❌ Не вдалося зберегти ціну. Перевір, чи вказано число."
             ]);
         }

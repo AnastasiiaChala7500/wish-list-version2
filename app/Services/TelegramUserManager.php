@@ -10,7 +10,7 @@ class TelegramUserManager
     public function getOrCreate(int $telegramId, array $data): TelegramUser
     {
         /** @var TelegramUser $tgUser */
-        $tgUser = TelegramUser::where('telegram_id', $telegramId)->first();
+        $tgUser = TelegramUser::where('chat_id', $telegramId)->first();
 
         if (!$tgUser) {
             $user = User::create([
@@ -33,9 +33,9 @@ class TelegramUserManager
         $updateData = ['step' => $step];
 
         if ($data !== null) {
-            $updateData['data'] = array_merge($tgUser->data ?? [], $data);
+            $updateData['data'] = array_merge($telegramUser->data ?? [], $data);
         }
 
-        $tgUser->update($updateData);
+        $telegramUser->update($updateData);
     }
 }
