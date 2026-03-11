@@ -41,7 +41,7 @@ class TelegramUserManager
         return $tgUser;
     }
 
-    public function updateStep(TelegramUser $tgUser, ?string $step, array $data = null): void
+    public function updateStep(TelegramUser $telegramUser, ?string $step, array $data = null): void
     {
         $updateData = ['step' => $step];
 

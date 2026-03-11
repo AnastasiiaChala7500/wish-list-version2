@@ -20,7 +20,8 @@ class StartCommand extends Command
         $message = $this->getUpdate()->getMessage();
         $telegramUserManager = app(TelegramUserManager::class);
         $telegramUser = $telegramUserManager->resolveUserFromMessage($message);
-        $telegramUser->updateStep($telegramUser, null, []);
+        //TODO: refactor it
+        $telegramUserManager->updateStep($telegramUser, null, []);
 
         $keyboard = [
             ['➕ Створити бажання'],
