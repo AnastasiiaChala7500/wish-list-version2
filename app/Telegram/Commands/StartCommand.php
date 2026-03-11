@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Telegram\Commands;
 
+use App\Services\TelegramUserManager;
 use Telegram\Bot\Commands\Command;
 use Telegram\Bot\Keyboard\Keyboard;
 
@@ -16,7 +17,7 @@ class StartCommand extends Command
     {
         $tgId = $this->getUpdate()->getMessage()->getFrom()->getId();
 
-        $telegramUserManager = app(\App\Services\TelegramUserManager::class);
+        $telegramUserManager = app(TelegramUserManager::class);
         $telegramUser = $telegramUserManager->getOrCreate($tgId, []);
         $telegramUser->updateStep($telegramUser, null, []);
 
