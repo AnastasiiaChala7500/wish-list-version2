@@ -44,8 +44,8 @@ class TelegramController extends Controller
         return $this->telegramUserManager->getOrCreate(
             $message->getChat()->getId(),
             [
-                'first_name' => $message->getFrom()->getFirstName(),
-                'username'   => $message->getFrom()->getUsername(),
+                'first_name' => $message->getFrom()->getFirstName() ?? 'Unknown',
+                'username'   => $message->getFrom()->getUsername() ?? 'Unknown',
             ]
         );
     }
