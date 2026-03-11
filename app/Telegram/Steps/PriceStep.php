@@ -24,7 +24,7 @@ class PriceStep implements StepHandlerInterface
     {
         $text = $message->getText();
 
-        $wishId = $tgUser->data['current_wish_id'] ?? null;
+        $wishId = $telegramUser->data['current_wish_id'] ?? null;
 
         if (!$wishId) {
             Telegram::sendMessage([

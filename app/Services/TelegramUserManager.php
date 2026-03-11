@@ -22,15 +22,15 @@ class TelegramUserManager
 
     public function getOrCreate(int $telegramId, array $data): TelegramUser
     {
-        /** @var TelegramUser $tgUser */
-        $tgUser = TelegramUser::where('chat_id', $telegramId)->first();
+        /** @var TelegramUser $telegramUser */
+        $telegramUser = TelegramUser::where('chat_id', $telegramId)->first();
 
-        if (!$tgUser) {
+        if (!$telegramUser) {
             $user = User::create([
                 'name' => $data['first_name'] ?? 'Guest',
             ]);
 
-            $tgUser = TelegramUser::create([
+            $telegramUser = TelegramUser::create([
                 'chat_id' => $telegramId,
                 'user_id'     => $user->id,
                 'first_name'  => $data['first_name'] ?? 'Unknown',
@@ -38,7 +38,7 @@ class TelegramUserManager
             ]);
         }
 
-        return $tgUser;
+        return $telegramUser;
     }
 
     public function updateStep(TelegramUser $telegramUser, ?string $step, array $data = null): void

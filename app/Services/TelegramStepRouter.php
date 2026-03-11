@@ -18,13 +18,13 @@ class TelegramStepRouter
         $this->handlers = app('telegram.steps');
     }
 
-    public function handle(Message $message, TelegramUser $tgUser): void
+    public function handle(Message $message, TelegramUser $telegramUser): void
     {
-        $state = $tgUser->step ?? 'start';
+        $state = $telegramUser->step ?? $message->getText();
 
         foreach ($this->handlers as $handler) {
             if ($handler->canHandle($state)) {
-                $handler->handle($message, $tgUser);
+                $handler->handle($message, $telegramUser);
                 return;
             }
         }
