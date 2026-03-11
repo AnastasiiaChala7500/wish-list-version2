@@ -3,20 +3,19 @@
 namespace App\Http\Controllers\Telegram;
 
 use App\Http\Controllers\Controller;
+use App\Models\TelegramUser;
 use App\Services\TelegramUserManager;
-use App\Telegram\Steps\StepHandlerInterface;
 use Illuminate\Http\JsonResponse;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
+use App\Services\TelegramStepRouter;
 
 class TelegramController extends Controller
 {
-    /**
-     * @param StepHandlerInterface[] $stepHandlers
-     */
+
     public function __construct(
-        private readonly TelegramUserManager $tgUserManager,
-        private readonly iterable $stepHandlers,
+        private readonly TelegramUserManager $telegramUserManager,
+        private readonly TelegramStepRouter $stepRouter
     ) {}
 
     public function webhook(): JsonResponse
@@ -32,22 +31,17 @@ class TelegramController extends Controller
             return $this->ok();
         }
 
-        $tgUser = $this->resolveUser($message);
-        $state = $tgUser->step ?? $message->getText();
+        $telegramUser = $this->resolveUser($message);
 
-        foreach ($this->stepHandlers as $handler) {
-            if ($handler->canHandle($state)) {
-                $handler->handle($message, $tgUser);
-                break;
-            }
-        }
+        $this->stepRouter->handle($message, $telegramUser);
 
         return $this->ok();
+
     }
 
-    private function resolveUser(Message $message)
+    private function resolveUser(Message $message): TelegramUser
     {
-        return $this->tgUserManager->getOrCreate(
+        return $this->telegramUserManager->getOrCreate(
             $message->getChat()->getId(),
             [
                 'first_name' => $message->getFrom()->getFirstName(),
