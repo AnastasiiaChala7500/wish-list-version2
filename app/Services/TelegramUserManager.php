@@ -31,7 +31,7 @@ class TelegramUserManager
             ]);
 
             $tgUser = TelegramUser::create([
-                'telegram_id' => $telegramId,
+                'chat_id' => $telegramId,
                 'user_id'     => $user->id,
                 'first_name'  => $data['first_name'] ?? 'Unknown',
                 'username'    => $data['username'] ?? 'Unknown',
