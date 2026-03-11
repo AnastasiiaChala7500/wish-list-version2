@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TelegramUser;
 use App\Services\TelegramUserManager;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Log;
 use Telegram\Bot\Laravel\Facades\Telegram;
 use Telegram\Bot\Objects\Message;
 use App\Services\TelegramStepRouter;
@@ -41,6 +42,7 @@ class TelegramController extends Controller
 
     private function resolveUser(Message $message): TelegramUser
     {
+        Log::info('Resolving user', ['message' => $message]);;
         return $this->telegramUserManager->getOrCreate(
             $message->getChat()->getId(),
             [
